@@ -1,0 +1,332 @@
+---
+import '@fontsource-variable/inter';
+import '../../styles/global.css';
+import AgeGateModal from '../../modules/age-gate/components/AgeGateModal';
+import { STORAGE_KEYS, storageKey } from '../../services/storage/localStorageAdapter';
+import { BRAND, LEGAL_NOTICE_LIST, buildWhatsAppUrl } from '../constants/brand';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = `${BRAND.name}: licores importados con trazabilidad formal y domicilios en ${BRAND.location.label}.`,
+} = Astro.props;
+
+const pageTitle = title ? `${title} | ${BRAND.name}` : `${BRAND.name} | ${BRAND.location.label}`;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? BRAND.domain).href;
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const ageVerifiedKey = storageKey(STORAGE_KEYS.ageVerified);
+const year = new Date().getFullYear();
+
+const navLinks = [
+  { href: '/', label: 'Inicio' },
+  { href: '/transparencia', label: 'Transparencia' },
+  { href: '/aliados', label: 'Aliados B2B' },
+  { href: '/mi-cuenta', label: 'Mi Cuenta' },
+  { href: '/admin', label: 'Admin' },
+] as const;
+
+const isActive = (href: string): boolean =>
+  href === '/' ? currentPath === '/' : currentPath === href || currentPath.startsWith(`${href}/`);
+
+const cartIsActive = isActive('/checkout');
+
+const faviconSvg =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#142D4C"/><text x="32" y="40" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" fill="#FFFFFF" text-anchor="middle">SEI</text><rect x="18" y="47" width="28" height="4" rx="2" fill="#A32A2A"/></svg>';
+const faviconHref = `data:image/svg+xml,${encodeURIComponent(faviconSvg)}`;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#142D4C" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href={faviconHref} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:site_name" content={BRAND.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Oculta la puerta +18 antes del primer pintado si ya se verificó la edad. -->
+    <script is:inline define:vars={{ ageVerifiedKey }}>
+      try {
+        var raw = window.localStorage.getItem(ageVerifiedKey);
+        if (raw && JSON.parse(raw).verified === true) {
+          document.documentElement.dataset.ageVerified = 'true';
+        }
+      } catch (error) {
+        /* Almacenamiento no disponible: la puerta se mantiene visible. */
+      }
+    </script>
+  </head>
+
+  <body class="flex min-h-dvh flex-col">
+    <a
+      href="#contenido"
+      class="sr-only rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60]"
+    >
+      Saltar al contenido
+    </a>
+
+    <header
+      class="sticky top-0 z-50 border-b border-line bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/85"
+    >
+      <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <a href="/" class="flex items-center gap-2.5" aria-label={`${BRAND.name}, ir al inicio`}>
+          <span
+            class="inline-flex size-9 items-center justify-center rounded-lg bg-primary text-[11px] font-extrabold tracking-wider text-white"
+            aria-hidden="true"
+          >
+            SEI
+          </span>
+          <span class="flex flex-col leading-none" aria-hidden="true">
+            <span class="text-[15px] font-extrabold tracking-tight text-primary sm:text-base">
+              Special Edition
+            </span>
+            <span class="mt-1 text-[10px] font-bold uppercase tracking-[0.28em] text-accent">
+              Imports
+            </span>
+          </span>
+        </a>
+
+        <nav aria-label="Navegación principal" class="hidden md:block">
+          <ul class="flex items-center gap-1">
+            {
+              navLinks.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    aria-current={isActive(link.href) ? 'page' : undefined}
+                    class:list={[
+                      'rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                      isActive(link.href)
+                        ? 'bg-background text-primary'
+                        : 'text-muted hover:bg-background hover:text-primary',
+                    ]}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <div class="flex items-center gap-1.5">
+          <a
+            href="/checkout"
+            aria-label="Carrito de compras"
+            aria-current={cartIsActive ? 'page' : undefined}
+            class="inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-accent-hover"
+          >
+            <svg
+              class="size-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 7h12l-1 13H7L6 7Z"></path>
+              <path d="M9 7V6a3 3 0 0 1 6 0v1"></path>
+            </svg>
+            <span class="hidden sm:inline">Carrito</span>
+          </a>
+
+          <button
+            type="button"
+            class="group inline-flex size-10 items-center justify-center rounded-lg text-primary transition-colors hover:bg-background md:hidden"
+            aria-controls="menu-movil"
+            aria-expanded="false"
+            aria-label="Abrir menú"
+            data-menu-toggle
+          >
+            <svg
+              class="size-6 group-aria-expanded:hidden"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M4 7h16M4 12h16M4 17h16"></path>
+            </svg>
+            <svg
+              class="hidden size-6 group-aria-expanded:block"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M6 6l12 12M18 6L6 18"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav
+        id="menu-movil"
+        aria-label="Navegación principal (móvil)"
+        class="hidden border-t border-line bg-surface md:hidden"
+        data-menu-panel
+      >
+        <ul class="mx-auto max-w-6xl space-y-1 px-4 py-3">
+          {
+            navLinks.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  aria-current={isActive(link.href) ? 'page' : undefined}
+                  class:list={[
+                    'block rounded-lg px-3 py-3 text-base font-medium transition-colors',
+                    isActive(link.href)
+                      ? 'bg-background text-primary'
+                      : 'text-muted hover:bg-background hover:text-primary',
+                  ]}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </header>
+
+    <main id="contenido" class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="mt-auto bg-primary text-white/80">
+      <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-3">
+        <div>
+          <p class="flex items-baseline gap-2 text-white">
+            <span class="text-lg font-extrabold tracking-tight">Special Edition</span>
+            <span class="text-xs font-bold uppercase tracking-[0.28em] text-accent-soft">Imports</span>
+          </p>
+          <p class="mt-3 text-sm leading-relaxed">{BRAND.tagline}.</p>
+          <p class="mt-3 text-sm leading-relaxed">Trabajamos con {BRAND.b2bFocus}.</p>
+        </div>
+
+        <div>
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-white">Enlaces rápidos</h2>
+          <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm md:grid-cols-1">
+            {
+              navLinks.map((link) => (
+                <li>
+                  <a href={link.href} class="transition-colors hover:text-white">
+                    {link.label}
+                  </a>
+                </li>
+              ))
+            }
+            <li>
+              <a href="/checkout" class="transition-colors hover:text-white">Carrito</a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-white">Operación</h2>
+          <dl class="mt-4 space-y-3 text-sm">
+            <div>
+              <dt class="text-white/60">Ubicación</dt>
+              <dd class="font-medium text-white">{BRAND.location.label}</dd>
+            </div>
+            <div>
+              <dt class="text-white/60">Cobertura</dt>
+              <dd>Domicilios en {BRAND.location.neighborhood}, {BRAND.location.city}</dd>
+            </div>
+            <div>
+              <dt class="text-white/60">Pedidos</dt>
+              <dd>
+                <a
+                  href={buildWhatsAppUrl('Hola, quiero hacer un pedido en Special Edition Imports.')}
+                  class="font-medium text-white underline decoration-white/30 underline-offset-4 hover:decoration-white"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  WhatsApp
+                </a>
+                {BRAND.whatsapp.isDemo && <span class="text-white/60"> (número de demostración)</span>}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="border-t border-white/10">
+        <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+          <ul class="space-y-1.5 text-xs font-medium text-white">
+            {
+              LEGAL_NOTICE_LIST.map((notice) => (
+                <li class="flex items-start gap-2">
+                  <span
+                    class="mt-px inline-flex h-4 shrink-0 items-center rounded-full bg-accent px-1.5 text-[9px] font-bold"
+                    aria-hidden="true"
+                  >
+                    +18
+                  </span>
+                  <span>{notice}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="mt-4 text-xs text-white/60">
+            © {year} {BRAND.name}. Venta exclusiva para mayores de {BRAND.legalAgeYears} años. Los
+            precios marcados como estimados son de referencia y se confirman al tomar el pedido.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <AgeGateModal client:load />
+
+    <script>
+      const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+      const panel = document.querySelector<HTMLElement>('[data-menu-panel]');
+
+      if (toggle && panel) {
+        const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+        const setOpen = (open: boolean) => {
+          toggle.setAttribute('aria-expanded', String(open));
+          toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+          panel.classList.toggle('hidden', !open);
+        };
+
+        toggle.addEventListener('click', () => setOpen(!isOpen()));
+
+        panel.addEventListener('click', (event) => {
+          if (event.target instanceof Element && event.target.closest('a')) setOpen(false);
+        });
+
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && isOpen()) {
+            setOpen(false);
+            toggle.focus();
+          }
+        });
+
+        // Al pasar a escritorio (md = 48rem) el menú móvil se cierra.
+        window.matchMedia('(min-width: 48rem)').addEventListener('change', (event) => {
+          if (event.matches) setOpen(false);
+        });
+      }
+    </script>
+  </body>
+</html>
