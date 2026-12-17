@@ -108,15 +108,21 @@ const steps = [
 
       {
         heroProduct && (
-          <div class="mx-auto w-full max-w-[15rem] sm:max-w-[18rem] md:max-w-sm">
+          <div class="relative mx-auto flex w-full max-w-sm items-center justify-center">
+            {/* Acento puntual de Fireball detrás de la botella */}
+            <div
+              class="absolute inset-x-6 top-1/2 aspect-square -translate-y-1/2 rounded-full bg-fireball-gold/25 blur-2xl"
+              aria-hidden="true"
+            />
             <img
               src={heroProduct.imagePath}
               alt={`${heroProduct.name} ${heroProduct.volumeMl} ml`}
-              width="480"
-              height="600"
               fetchpriority="high"
-              class="w-full rounded-[1.75rem] shadow-2xl shadow-black/40 ring-1 ring-white/10 md:rotate-2"
+              class="relative h-80 w-auto drop-shadow-2xl sm:h-96 md:h-[28rem] md:rotate-3"
             />
+            <span class="absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-fireball-gold px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary shadow-lg">
+              {heroProduct.volumeMl} ml · {heroProduct.abv} % ABV
+            </span>
           </div>
         )
       }

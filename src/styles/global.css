@@ -16,6 +16,14 @@
   --color-surface: #ffffff; /* Superficie de tarjetas */
   --color-warm: #fdf6f6; /* Acento cálido sutil */
 
+  /*
+   * Acentos de producto: inspirados en la etiqueta oficial de Fireball.
+   * Uso puntual solo dentro de la ficha y el hero de Fireball (badges, bloque de servicio);
+   * nunca reemplazan la paleta base de Special Edition Imports.
+   */
+  --color-fireball-gold: #e5a910;
+  --color-fireball-ember: #d9381e;
+
   /* Texto y bordes derivados (contraste AA sobre fondo y superficie) */
   --color-ink: #0f1e33;
   --color-muted: #4a5b70;

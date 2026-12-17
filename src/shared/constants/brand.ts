@@ -61,6 +61,37 @@ export const COMMERCE_RULES = {
   copPerLoyaltyPoint: 1000,
 } as const;
 
+/** Opción libre para sectores de Medellín que no están en la lista. */
+export const OTHER_NEIGHBORHOOD = 'Otro sector de Medellín';
+
+/** Barrios de entrega en Medellín. El primero es el predeterminado. */
+export const SERVICE_NEIGHBORHOODS: readonly string[] = [
+  BRAND.location.neighborhood,
+  'Robledo Pilarica',
+  'Laureles',
+  'El Poblado',
+  'Belén',
+  OTHER_NEIGHBORHOOD,
+];
+
+/** Devuelve el barrio final: la opción elegida o el texto libre si es "Otro sector". */
+export function resolveNeighborhood(option: string, other: string): string {
+  return option === OTHER_NEIGHBORHOOD ? other.trim() : option;
+}
+
+/** Inverso de `resolveNeighborhood`: separa un barrio guardado en opción + texto libre. */
+export function splitNeighborhood(value: string): { option: string; other: string } {
+  if (!value) return { option: SERVICE_NEIGHBORHOODS[0], other: '' };
+  return SERVICE_NEIGHBORHOODS.includes(value)
+    ? { option: value, other: '' }
+    : { option: OTHER_NEIGHBORHOOD, other: value };
+}
+
+/** Puntos de fidelización de una compra registrada (regla única para UI y repositorios). */
+export function calculateLoyaltyPoints(subtotalCop: number): number {
+  return Math.max(0, Math.floor(subtotalCop / COMMERCE_RULES.copPerLoyaltyPoint));
+}
+
 /** Construye un enlace de WhatsApp (wa.me) con mensaje opcional. */
 export function buildWhatsAppUrl(message?: string): string {
   const base = `https://wa.me/${BRAND.whatsapp.number}`;

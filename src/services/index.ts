@@ -23,7 +23,7 @@ export const orderRepository: IOrderRepository = new LocalOrderRepository();
 export const b2bLeadRepository: IB2BLeadRepository = new LocalB2BLeadRepository();
 export const userRepository: IUserRepository = new LocalUserRepository();
 
-export { RepositoryError } from './repositories/interfaces';
+export { RepositoryError, isRepositoryError } from './repositories/interfaces';
 export type {
   CreateB2BLeadInput,
   CreateOrderInput,

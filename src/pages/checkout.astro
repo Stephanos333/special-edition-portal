@@ -1,0 +1,32 @@
+---
+import LegalBanner from '../modules/age-gate/components/LegalBanner';
+import CheckoutFlow from '../modules/checkout/components/CheckoutFlow';
+import { BRAND } from '../shared/constants/brand';
+import MainLayout from '../shared/layouts/MainLayout.astro';
+---
+
+<MainLayout
+  title="Carrito y pedido"
+  description={`Revisa tu carrito y confirma tu pedido simulado de Fireball 750 ml con entrega en ${BRAND.location.label}.`}
+>
+  <LegalBanner />
+
+  <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14" aria-labelledby="checkout-titulo">
+    <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wider text-accent">Checkout</p>
+        <h1 id="checkout-titulo" class="mt-2 text-3xl font-extrabold sm:text-4xl">Carrito y pedido</h1>
+        <p class="mt-2 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
+          Compra como invitado en menos de 2 minutos o con tu cuenta para sumar puntos.
+        </p>
+      </div>
+      <span
+        class="self-start rounded-full bg-warm px-3 py-1.5 text-xs font-bold text-accent ring-1 ring-accent/20 sm:self-auto"
+      >
+        Simulación de pedido · Sin cobro real (MVP)
+      </span>
+    </div>
+
+    <CheckoutFlow client:load />
+  </section>
+</MainLayout>

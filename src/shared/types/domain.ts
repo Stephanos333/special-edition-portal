@@ -11,6 +11,9 @@ export type ISODateString = string;
 /* Catálogo                                                            */
 /* ------------------------------------------------------------------ */
 
+/** Temas de acento por marca de producto (tokens `--color-<tema>-*` en global.css). */
+export type ProductAccentTheme = 'fireball';
+
 export interface Product {
   id: string;
   slug: string;
@@ -27,8 +30,14 @@ export interface Product {
   stock: number;
   /** Umbral a partir del cual el panel admin alerta stock bajo. */
   minStockAlert: number;
-  /** Ruta pública relativa (ej. "/images/fireball-750ml.svg"). */
+  /** Ruta pública relativa (ej. "/images/fireball-bottle-750ml.png"). */
   imagePath: string;
+  /** Imagen de respaldo si `imagePath` no carga (ej. ilustración SVG). */
+  imageFallbackPath?: string;
+  /** Imagen opcional que ilustra la recomendación de servicio. */
+  servingImagePath?: string;
+  /** Acento visual propio de la marca del producto (uso puntual dentro de su ficha). */
+  accentTheme?: ProductAccentTheme;
   flavorProfile: string;
   servingTip: string;
   originNote: string;
@@ -60,6 +69,13 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 export const PAYMENT_METHODS = ['Nequi', 'CodigoQR', 'WhatsApp'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+/** Etiquetas visibles de cada método de pago. */
+export const PAYMENT_METHOD_LABELS: Readonly<Record<PaymentMethod, string>> = {
+  Nequi: 'Nequi',
+  CodigoQR: 'Código QR',
+  WhatsApp: 'WhatsApp',
+};
 
 export const CHECKOUT_MODES = ['guest', 'registered'] as const;
 export type CheckoutMode = (typeof CHECKOUT_MODES)[number];

@@ -42,6 +42,14 @@ export class RepositoryError extends Error {
   }
 }
 
+/** true si `error` es un RepositoryError (opcionalmente, con el código indicado). */
+export function isRepositoryError(
+  error: unknown,
+  code?: RepositoryErrorCode,
+): error is RepositoryError {
+  return error instanceof RepositoryError && (code === undefined || error.code === code);
+}
+
 /* ------------------------------------------------------------------ */
 /* DTOs de entrada                                                     */
 /* ------------------------------------------------------------------ */

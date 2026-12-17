@@ -3,7 +3,7 @@
  * Pensada para la demo estática; en Fase 2 se reemplaza por una
  * implementación HTTP contra Cloudflare Workers + D1.
  */
-import { COMMERCE_RULES } from '../../shared/constants/brand';
+import { COMMERCE_RULES, calculateLoyaltyPoints } from '../../shared/constants/brand';
 import {
   B2B_BUSINESS_TYPES,
   B2B_LEAD_STATUSES,
@@ -268,10 +268,7 @@ export class LocalOrderRepository implements IOrderRepository {
 
     const subtotalCop = items.reduce((sum, item) => sum + item.lineTotalCop, 0);
     const deliveryFeeCop = COMMERCE_RULES.deliveryFeeCop;
-    const pointsEarned =
-      checkoutMode === 'registered'
-        ? Math.floor(subtotalCop / COMMERCE_RULES.copPerLoyaltyPoint)
-        : 0;
+    const pointsEarned = checkoutMode === 'registered' ? calculateLoyaltyPoints(subtotalCop) : 0;
 
     const orders = readOrders();
     const order: Order = {

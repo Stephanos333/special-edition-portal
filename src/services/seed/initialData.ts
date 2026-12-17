@@ -13,8 +13,11 @@ import {
   setItem,
 } from '../storage/localStorageAdapter';
 
-/** Incrementar cuando cambie la estructura de la semilla. */
-export const SEED_VERSION = 1;
+/**
+ * Incrementar cuando cambie la semilla.
+ * v2: Fireball usa la foto recortada, imagen de respaldo SVG e imagen de servicio.
+ */
+export const SEED_VERSION = 2;
 
 export const SEED_PRODUCT_IDS = {
   fireball750: 'prd_fireball_cinnamon_750',
@@ -33,7 +36,10 @@ export function createSeedProducts(): Product[] {
       isEstimatedPrice: true,
       stock: 18,
       minStockAlert: 5,
-      imagePath: '/images/fireball-750ml.svg',
+      imagePath: '/images/fireball-bottle-750ml.png',
+      imageFallbackPath: '/images/fireball-750ml.svg',
+      servingImagePath: '/images/fireball-cold-shot.png',
+      accentTheme: 'fireball',
       flavorProfile:
         'Canela dulce-picante sobre una base de whisky: entrada dulce, cuerpo suave y un final cálido y especiado.',
       servingTip:
@@ -111,12 +117,57 @@ const SEED_COLLECTIONS: ReadonlyArray<readonly [key: string, factory: () => unkn
   [STORAGE_KEYS.users, createSeedUsers],
 ];
 
+/** Valores de Fireball en semillas anteriores; solo se migran si siguen intactos. */
+const LEGACY_FIREBALL = {
+  imagePath: '/images/fireball-750ml.svg',
+  subtitle: 'Licor de whisky con canela · 750 ml',
+  servingTip:
+    'Sírvelo en shots bien fríos, directo del congelador. También combina con ginger ale o sidra de manzana.',
+} as const;
+
 /**
- * Siembra solo las colecciones que aún no existen (no sobrescribe datos del usuario).
- * Devuelve `true` si escribió al menos una colección. Sin navegador no hace nada.
+ * Migra el producto Fireball guardado por semillas v1 a la v2 sin tocar
+ * stock, precio ni otros datos que el admin o las compras hayan cambiado.
+ */
+function migrateFireballProduct(): void {
+  const stored = getItem<unknown>(STORAGE_KEYS.products, null);
+  if (!Array.isArray(stored)) return;
+
+  const [seed] = createSeedProducts();
+  let changed = false;
+  const migrated = stored.map((entry: unknown) => {
+    if (typeof entry !== 'object' || entry === null) return entry;
+    const product = entry as Partial<Product>;
+    if (product.id !== seed.id) return entry;
+
+    const next: Partial<Product> = { ...product };
+    if (!next.imagePath || next.imagePath === LEGACY_FIREBALL.imagePath) {
+      next.imagePath = seed.imagePath;
+    }
+    next.imageFallbackPath ??= seed.imageFallbackPath;
+    next.servingImagePath ??= seed.servingImagePath;
+    next.accentTheme ??= seed.accentTheme;
+    if (next.subtitle === LEGACY_FIREBALL.subtitle) next.subtitle = seed.subtitle;
+    if (next.servingTip === LEGACY_FIREBALL.servingTip) next.servingTip = seed.servingTip;
+
+    if (JSON.stringify(next) !== JSON.stringify(product)) changed = true;
+    return next;
+  });
+
+  if (changed) setItem(STORAGE_KEYS.products, migrated);
+}
+
+/**
+ * Migra datos de versiones anteriores y siembra solo las colecciones que aún
+ * no existen (no sobrescribe datos del usuario). Devuelve `true` si escribió
+ * al menos una colección. Sin navegador no hace nada.
  */
 export function ensureSeedData(): boolean {
   if (!isStorageAvailable()) return false;
+
+  const storedVersion = getItem<unknown>(STORAGE_KEYS.seedVersion, null);
+  const version = typeof storedVersion === 'number' ? storedVersion : 0;
+  if (version < 2) migrateFireballProduct();
 
   let seeded = false;
   for (const [key, factory] of SEED_COLLECTIONS) {
@@ -124,7 +175,7 @@ export function ensureSeedData(): boolean {
       seeded = setItem(key, factory()) || seeded;
     }
   }
-  if (getItem<number | null>(STORAGE_KEYS.seedVersion, null) !== SEED_VERSION) {
+  if (version !== SEED_VERSION) {
     setItem(STORAGE_KEYS.seedVersion, SEED_VERSION);
   }
   return seeded;

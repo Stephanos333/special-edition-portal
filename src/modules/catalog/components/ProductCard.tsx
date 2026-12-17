@@ -1,13 +1,8 @@
 import { useId, useState } from 'react';
 import { addToCart, getCartItems } from '../../../services';
 import { BRAND } from '../../../shared/constants/brand';
-import type { Product } from '../../../shared/types/domain';
-
-const copFormatter = new Intl.NumberFormat('es-CO', {
-  style: 'currency',
-  currency: 'COP',
-  maximumFractionDigits: 0,
-});
+import type { Product, ProductAccentTheme } from '../../../shared/types/domain';
+import { formatCop } from '../../../shared/utils/format';
 
 type AvailabilityTone = 'out' | 'low' | 'ok';
 
@@ -15,6 +10,33 @@ const AVAILABILITY_STYLES: Record<AvailabilityTone, { chip: string; dot: string 
   out: { chip: 'bg-background text-muted', dot: 'bg-muted' },
   low: { chip: 'bg-warm text-accent ring-1 ring-accent/20', dot: 'bg-accent animate-pulse' },
   ok: { chip: 'bg-background text-primary', dot: 'bg-primary' },
+};
+
+/**
+ * Acentos por marca de producto. La paleta base sigue siendo la de Special
+ * Edition Imports; el tema solo tiñe detalles puntuales de la ficha.
+ */
+interface AccentStyle {
+  imageArea: string;
+  featuredBadge: string;
+  servingBox: string;
+  servingIcon: string;
+}
+
+const DEFAULT_ACCENT: AccentStyle = {
+  imageArea: 'bg-warm',
+  featuredBadge: 'bg-primary text-white',
+  servingBox: 'bg-warm ring-1 ring-accent/10',
+  servingIcon: 'text-accent',
+};
+
+const ACCENT_STYLES: Record<ProductAccentTheme, AccentStyle> = {
+  fireball: {
+    imageArea: 'bg-linear-to-b from-warm to-fireball-gold/20',
+    featuredBadge: 'bg-fireball-gold text-primary',
+    servingBox: 'border-l-4 border-fireball-gold bg-warm ring-1 ring-fireball-gold/30',
+    servingIcon: 'text-fireball-ember',
+  },
 };
 
 function getAvailability(product: Product): { tone: AvailabilityTone; label: string } {
@@ -39,6 +61,8 @@ function splitFirstSentence(text: string): [string, string] {
   return match ? [match[1], match[2]] : [trimmed, ''];
 }
 
+type ImageStage = 'primary' | 'fallback' | 'failed';
+
 type Feedback =
   | { kind: 'added'; added: number; total: number }
   | { kind: 'limit' }
@@ -54,8 +78,10 @@ export default function ProductCard({ product, cartQuantity }: ProductCardProps)
   const uid = useId();
   const [quantity, setQuantity] = useState(1);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
-  const [imageFailed, setImageFailed] = useState(false);
+  const [imageStage, setImageStage] = useState<ImageStage>('primary');
+  const [servingImageFailed, setServingImageFailed] = useState(false);
 
+  const accent = product.accentTheme ? ACCENT_STYLES[product.accentTheme] : DEFAULT_ACCENT;
   const remaining = Math.max(0, product.stock - cartQuantity);
   const canAdd = product.active && remaining > 0;
   // Cantidad efectiva siempre dentro de [1, stock restante].
@@ -65,6 +91,16 @@ export default function ProductCard({ product, cartQuantity }: ProductCardProps)
   const availabilityStyle = AVAILABILITY_STYLES[availability.tone];
   const [servingHighlight, servingRest] = splitFirstSentence(product.servingTip);
   const imageAlt = `${product.name} ${product.volumeMl} ml`;
+  const imageSrc = imageStage === 'fallback' ? product.imageFallbackPath : product.imagePath;
+  const showServingImage = Boolean(product.servingImagePath) && !servingImageFailed;
+
+  const handleImageError = () => {
+    const canFallBack =
+      imageStage === 'primary' &&
+      Boolean(product.imageFallbackPath) &&
+      product.imageFallbackPath !== product.imagePath;
+    setImageStage(canFallBack ? 'fallback' : 'failed');
+  };
 
   const handleAdd = () => {
     if (!canAdd) return;
@@ -90,14 +126,18 @@ export default function ProductCard({ product, cartQuantity }: ProductCardProps)
       ].join(' ')}
     >
       {/* Imagen */}
-      <div className="relative flex items-center justify-center bg-warm px-6 pt-12 pb-14 sm:px-8">
+      <div
+        className={`relative flex items-center justify-center px-6 pt-14 pb-16 sm:px-8 ${accent.imageArea}`}
+      >
         {product.featured && (
-          <span className="absolute top-4 left-4 rounded-full bg-primary px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
+          <span
+            className={`absolute top-4 left-4 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider ${accent.featuredBadge}`}
+          >
             Edición destacada
           </span>
         )}
 
-        {imageFailed ? (
+        {imageStage === 'failed' || !imageSrc ? (
           <div
             role="img"
             aria-label={imageAlt}
@@ -113,14 +153,13 @@ export default function ProductCard({ product, cartQuantity }: ProductCardProps)
           </div>
         ) : (
           <img
-            src={product.imagePath}
+            key={imageSrc}
+            src={imageSrc}
             alt={imageAlt}
-            width={480}
-            height={600}
             loading="lazy"
             decoding="async"
-            onError={() => setImageFailed(true)}
-            className="aspect-[4/5] w-full max-w-[15rem] rounded-2xl object-contain shadow-lg sm:max-w-[17rem]"
+            onError={handleImageError}
+            className="h-72 w-auto max-w-full object-contain drop-shadow-xl sm:h-80 md:h-96"
           />
         )}
 
@@ -154,7 +193,7 @@ export default function ProductCard({ product, cartQuantity }: ProductCardProps)
 
         <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
           <p className="text-3xl font-extrabold tabular-nums text-primary">
-            {copFormatter.format(product.priceCop)}
+            {formatCop(product.priceCop)}
           </p>
           {product.isEstimatedPrice && (
             <span className="rounded-full bg-warm px-2.5 py-1 text-xs font-semibold text-accent ring-1 ring-accent/20">
@@ -192,26 +231,41 @@ export default function ProductCard({ product, cartQuantity }: ProductCardProps)
 
           <section
             aria-labelledby={`${uid}-serving`}
-            className="rounded-2xl bg-warm p-4 ring-1 ring-accent/10"
+            className={`flex items-center gap-4 rounded-2xl p-4 ${accent.servingBox}`}
           >
-            <h4 id={`${uid}-serving`} className="text-xs font-bold uppercase tracking-wider text-muted">
-              Recomendación de servicio
-            </h4>
-            <p className="mt-1.5 flex items-start gap-2 text-sm font-semibold text-accent">
-              <svg
-                className="mt-0.5 size-4 shrink-0"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                aria-hidden="true"
+            <div className="min-w-0 flex-1">
+              <h4
+                id={`${uid}-serving`}
+                className="text-xs font-bold uppercase tracking-wider text-muted"
               >
-                <path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5" />
-              </svg>
-              {servingHighlight}
-            </p>
-            {servingRest && <p className="mt-1 text-sm leading-relaxed text-ink">{servingRest}</p>}
+                Recomendación de servicio
+              </h4>
+              <p className="mt-1.5 flex items-start gap-2 text-sm font-semibold text-accent">
+                <svg
+                  className={`mt-0.5 size-4 shrink-0 ${accent.servingIcon}`}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5" />
+                </svg>
+                {servingHighlight}
+              </p>
+              {servingRest && <p className="mt-1 text-sm leading-relaxed text-ink">{servingRest}</p>}
+            </div>
+            {showServingImage && (
+              <img
+                src={product.servingImagePath}
+                alt={`${product.name} bien frío, servido en shot con hielo`}
+                loading="lazy"
+                decoding="async"
+                onError={() => setServingImageFailed(true)}
+                className="w-24 shrink-0 object-contain drop-shadow-md sm:w-28"
+              />
+            )}
           </section>
         </div>
 
