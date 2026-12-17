@@ -1,0 +1,75 @@
+---
+/**
+ * Presentaciones de Fireball alineadas por la base (estilo sección "SIZES" de la página oficial).
+ * Cada columna crece con `flex-grow` proporcional a su escala, así las alturas mantienen la
+ * proporción en cualquier ancho y la fila nunca desborda (ni a 360 px).
+ */
+interface Props {
+  imageSrc: string;
+  productName: string;
+  class?: string;
+}
+
+const { imageSrc, productName, class: className } = Astro.props;
+
+const SIZES = [
+  { label: '50 ML', scale: 0.42, available: false },
+  { label: '100 ML', scale: 0.54, available: false },
+  { label: '375 ML', scale: 0.68, available: false },
+  { label: '750 ML', scale: 0.84, available: true },
+  { label: '1.75 L', scale: 1, available: false },
+] as const;
+---
+
+<figure class:list={['w-full', className]}>
+  <ul
+    class="flex items-end gap-1.5 pt-8 sm:gap-3"
+    aria-label={`Presentaciones de ${productName}`}
+  >
+    {
+      SIZES.map((size) => (
+        <li class="relative flex min-w-0 flex-col items-center" style={`flex: ${size.scale} 1 0%`}>
+          {size.available && (
+            <span class="absolute -top-7 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-fireball-gold px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary shadow-md sm:text-[11px]">
+              Disponible
+            </span>
+          )}
+          <div class="relative w-full">
+            {size.available && (
+              <div
+                class="absolute -inset-2 rounded-full bg-fireball-gold/40 blur-xl sm:-inset-3"
+                aria-hidden="true"
+              />
+            )}
+            <img
+              src={imageSrc}
+              alt=""
+              width="329"
+              height="652"
+              decoding="async"
+              class:list={[
+                'relative h-auto w-full drop-shadow-xl',
+                !size.available && 'opacity-90',
+              ]}
+            />
+          </div>
+          <span
+            class:list={[
+              'mt-2 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-bold tracking-wider sm:px-2 sm:text-xs',
+              size.available
+                ? 'bg-fireball-gold text-primary ring-2 ring-fireball-gold/40'
+                : 'text-white/75',
+            ]}
+          >
+            {size.label}
+            {size.available && <span class="sr-only"> (disponible en vitrina)</span>}
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+  <figcaption class="mt-4 text-center text-xs leading-relaxed text-white/70">
+    Presentación disponible en vitrina: <strong class="font-semibold text-white">750 ml</strong> ·
+    Otras presentaciones de referencia / próximas entregas.
+  </figcaption>
+</figure>

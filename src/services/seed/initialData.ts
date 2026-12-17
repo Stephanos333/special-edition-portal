@@ -16,8 +16,9 @@ import {
 /**
  * Incrementar cuando cambie la semilla.
  * v2: Fireball usa la foto recortada, imagen de respaldo SVG e imagen de servicio.
+ * v3: Fireball usa los WebP oficiales (botella y arte "Cold. Shot. Fire.").
  */
-export const SEED_VERSION = 2;
+export const SEED_VERSION = 3;
 
 export const SEED_PRODUCT_IDS = {
   fireball750: 'prd_fireball_cinnamon_750',
@@ -36,9 +37,9 @@ export function createSeedProducts(): Product[] {
       isEstimatedPrice: true,
       stock: 18,
       minStockAlert: 5,
-      imagePath: '/images/fireball-bottle-750ml.png',
+      imagePath: '/images/fireball-bottle.webp',
       imageFallbackPath: '/images/fireball-750ml.svg',
-      servingImagePath: '/images/fireball-cold-shot.png',
+      servingImagePath: '/images/fireball-cold-shot-art.webp',
       accentTheme: 'fireball',
       flavorProfile:
         'Canela dulce-picante sobre una base de whisky: entrada dulce, cuerpo suave y un final cálido y especiado.',
@@ -117,17 +118,22 @@ const SEED_COLLECTIONS: ReadonlyArray<readonly [key: string, factory: () => unkn
   [STORAGE_KEYS.users, createSeedUsers],
 ];
 
-/** Valores de Fireball en semillas anteriores; solo se migran si siguen intactos. */
+/** Valores de Fireball en semillas anteriores (v1 y v2); solo se migran si siguen intactos. */
 const LEGACY_FIREBALL = {
-  imagePath: '/images/fireball-750ml.svg',
+  imagePaths: ['/images/fireball-750ml.svg', '/images/fireball-bottle-750ml.png'],
+  servingImagePaths: ['/images/fireball-cold-shot.png'],
   subtitle: 'Licor de whisky con canela · 750 ml',
   servingTip:
     'Sírvelo en shots bien fríos, directo del congelador. También combina con ginger ale o sidra de manzana.',
 } as const;
 
+const isLegacyPath = (value: string | undefined, legacy: readonly string[]) =>
+  !value || legacy.includes(value);
+
 /**
- * Migra el producto Fireball guardado por semillas v1 a la v2 sin tocar
- * stock, precio ni otros datos que el admin o las compras hayan cambiado.
+ * Lleva el producto Fireball guardado por semillas anteriores a la versión
+ * actual sin tocar stock, precio ni otros datos que el admin o las compras
+ * hayan cambiado: solo reemplaza valores que siguen iguales a los de la semilla vieja.
  */
 function migrateFireballProduct(): void {
   const stored = getItem<unknown>(STORAGE_KEYS.products, null);
@@ -141,11 +147,11 @@ function migrateFireballProduct(): void {
     if (product.id !== seed.id) return entry;
 
     const next: Partial<Product> = { ...product };
-    if (!next.imagePath || next.imagePath === LEGACY_FIREBALL.imagePath) {
-      next.imagePath = seed.imagePath;
+    if (isLegacyPath(next.imagePath, LEGACY_FIREBALL.imagePaths)) next.imagePath = seed.imagePath;
+    if (isLegacyPath(next.servingImagePath, LEGACY_FIREBALL.servingImagePaths)) {
+      next.servingImagePath = seed.servingImagePath;
     }
     next.imageFallbackPath ??= seed.imageFallbackPath;
-    next.servingImagePath ??= seed.servingImagePath;
     next.accentTheme ??= seed.accentTheme;
     if (next.subtitle === LEGACY_FIREBALL.subtitle) next.subtitle = seed.subtitle;
     if (next.servingTip === LEGACY_FIREBALL.servingTip) next.servingTip = seed.servingTip;
@@ -167,7 +173,7 @@ export function ensureSeedData(): boolean {
 
   const storedVersion = getItem<unknown>(STORAGE_KEYS.seedVersion, null);
   const version = typeof storedVersion === 'number' ? storedVersion : 0;
-  if (version < 2) migrateFireballProduct();
+  if (version < SEED_VERSION) migrateFireballProduct();
 
   let seeded = false;
   for (const [key, factory] of SEED_COLLECTIONS) {

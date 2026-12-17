@@ -21,6 +21,10 @@ interface AccentStyle {
   featuredBadge: string;
   servingBox: string;
   servingIcon: string;
+  /** Marca de agua decorativa muy sutil detrás de la botella. */
+  watermarkSrc?: string;
+  /** Ícono decorativo para el bloque de servicio frío. */
+  servingIconSrc?: string;
 }
 
 const DEFAULT_ACCENT: AccentStyle = {
@@ -36,6 +40,8 @@ const ACCENT_STYLES: Record<ProductAccentTheme, AccentStyle> = {
     featuredBadge: 'bg-fireball-gold text-primary',
     servingBox: 'border-l-4 border-fireball-gold bg-warm ring-1 ring-fireball-gold/30',
     servingIcon: 'text-fireball-ember',
+    watermarkSrc: '/images/fireball-dragon-mark.webp',
+    servingIconSrc: '/images/fireball-ice.webp',
   },
 };
 
@@ -129,9 +135,20 @@ export default function ProductCard({ product, cartQuantity }: ProductCardProps)
       <div
         className={`relative flex items-center justify-center px-6 pt-14 pb-16 sm:px-8 ${accent.imageArea}`}
       >
+        {accent.watermarkSrc && (
+          <img
+            src={accent.watermarkSrc}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            className="pointer-events-none absolute inset-0 m-auto w-4/5 max-w-xs select-none opacity-[0.07]"
+          />
+        )}
+
         {product.featured && (
           <span
-            className={`absolute top-4 left-4 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider ${accent.featuredBadge}`}
+            className={`absolute top-4 left-4 z-10 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider ${accent.featuredBadge}`}
           >
             Edición destacada
           </span>
@@ -159,7 +176,7 @@ export default function ProductCard({ product, cartQuantity }: ProductCardProps)
             loading="lazy"
             decoding="async"
             onError={handleImageError}
-            className="h-72 w-auto max-w-full object-contain drop-shadow-xl sm:h-80 md:h-96"
+            className="relative h-72 w-auto max-w-full object-contain drop-shadow-xl sm:h-80 md:h-96"
           />
         )}
 
@@ -241,17 +258,28 @@ export default function ProductCard({ product, cartQuantity }: ProductCardProps)
                 Recomendación de servicio
               </h4>
               <p className="mt-1.5 flex items-start gap-2 text-sm font-semibold text-accent">
-                <svg
-                  className={`mt-0.5 size-4 shrink-0 ${accent.servingIcon}`}
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5" />
-                </svg>
+                {accent.servingIconSrc ? (
+                  <img
+                    src={accent.servingIconSrc}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
+                    className="-mt-0.5 size-6 shrink-0 object-contain"
+                  />
+                ) : (
+                  <svg
+                    className={`mt-0.5 size-4 shrink-0 ${accent.servingIcon}`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5" />
+                  </svg>
+                )}
                 {servingHighlight}
               </p>
               {servingRest && <p className="mt-1 text-sm leading-relaxed text-ink">{servingRest}</p>}

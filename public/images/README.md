@@ -1,36 +1,45 @@
 # Imágenes de producto
 
-| Archivo | Uso |
-| --- | --- |
-| `fireball-bottle-750ml.png` | Foto principal de la botella (ficha de producto y hero). Fondo transparente. |
-| `fireball-cold-shot.png` | Botella helada con shot y hielo (bloque «Sírvelo bien frío en shots»). |
-| `fireball-750ml.svg` | Ilustración de respaldo: se muestra si la foto principal no carga. |
+| Archivo | Uso | Origen |
+| --- | --- | --- |
+| `fireball-bottle.webp` | Foto principal de la botella: ficha de producto, carrito y línea de presentaciones del hero. | `references/fireball_idle_animation.webp` (copia) |
+| `fireball-cold-shot-art.webp` | Botella helada con shot y hielo, en el bloque «Sírvelo bien frío en shots». | `references/Group-359-e1781690247449.webp` (sin el texto rojo) |
+| `fireball-ice.webp` | Cubo de hielo decorativo junto a «Sírvelo bien frío en shots». | `references/Ice1.webp` (copia) |
+| `fireball-toast-banner.webp` | Fondo del hero de `/aliados`, siempre bajo overlay azul marino. | `references/Fullscreen-Image-3.webp` (copia) |
+| `fireball-dragon-mark.webp` | Marca de agua muy sutil (7 % de opacidad) detrás de la botella en la ficha de Fireball. | `references/fireball-footer-dragon-2x.webp` (copia) |
+| `fireball-750ml.svg` | Ilustración de respaldo si la foto principal no carga (`imageFallbackPath`). | Propia |
+| `fireball-bottle-750ml.png`, `fireball-cold-shot.png` | Versiones de la Fase 3 (recortes de la captura oficial). Ya no las usa la semilla v3. | `references/captura-oficial-fireball.png` |
 
-Los dos PNG se recortaron de la captura de la página oficial de Fireball, guardada en
-`references/captura-oficial-fireball.png` (fuera de `public/`, así no se publica).
-Para regenerarlos:
+## Regenerar desde `references/`
+
+`references/` contiene los insumos crudos: está en `.gitignore` y fuera de `public/`, así que
+no se versiona ni se copia a `dist/`.
 
 ```bash
-node scripts/crop-fireball-assets.mjs
+node scripts/prepare-reference-webp.mjs   # WebP oficiales (copias + recorte del arte frío)
+node scripts/crop-fireball-assets.mjs     # PNG de la Fase 3 desde la captura
 ```
 
-## Reemplazar por la fotografía oficial
+Notas de la inspección: `fireball_idle_animation-1..5.webp` son la misma botella a menor
+resolución (107 a 162 px de ancho), por eso se usa `fireball_idle_animation.webp` (329 × 652).
+`Group-359-e1781690247449 (1).webp` es un duplicado exacto y se ignora.
 
-1. Copia la foto en esta carpeta, por ejemplo `public/images/fireball-750ml.webp`
-   (`.webp`, `.jpg` o `.png`; idealmente con fondo transparente o limpio, proporción vertical).
+## Reemplazar por otra fotografía
+
+1. Copia la foto en esta carpeta con un nombre limpio (`.webp`, `.jpg` o `.png`; idealmente con
+   fondo transparente y proporción vertical).
 2. En `src/services/seed/initialData.ts`, cambia `imagePath` (y, si aplica, `servingImagePath`).
 
-La ficha de producto y el hero leen la ruta desde ese campo. Si conservas el mismo nombre
-de archivo, no hace falta tocar el código; no renombres un `.jpg` a `.png` o `.svg`.
+La ficha de producto, el carrito y el hero leen la ruta desde ese campo.
 
 ## Datos ya guardados en el navegador
 
 El catálogo de la demo vive en `localStorage` (clave `sei_v1_products`). Al cambiar la semilla:
 
-- Incrementa `SEED_VERSION` y agrega la migración correspondiente en `ensureSeedData()`
-  (así se hizo en la v2 para pasar del SVG a la foto sin perder el stock), o
-- restablece los datos con `resetDemoData()` (exportada desde `src/services/index.ts`) o
-  borrando `sei_v1_products` en las herramientas de desarrollo.
+- incrementa `SEED_VERSION` y agrega la ruta anterior a `LEGACY_FIREBALL` en `initialData.ts`
+  (la migración solo reemplaza valores que siguen iguales a los de la semilla vieja y preserva
+  stock, precio y cambios del admin), o
+- restablece los datos con `resetDemoData()` (exportada desde `src/services/index.ts`).
 
 Orden de respaldo en la ficha: `imagePath` → `imageFallbackPath` (SVG) → tarjeta con el nombre del producto.
 

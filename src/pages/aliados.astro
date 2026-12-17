@@ -1,0 +1,163 @@
+---
+import LegalBanner from '../modules/age-gate/components/LegalBanner';
+import B2BQuoteForm from '../modules/b2b/components/B2BQuoteForm';
+import MarginPreviewCard from '../modules/b2b/components/MarginPreviewCard.astro';
+import { B2B_BENEFITS, B2B_PROCESS_STEPS, SHOT_EQUIVALENCE } from '../modules/b2b/data/b2bContent';
+import { BRAND } from '../shared/constants/brand';
+import MainLayout from '../shared/layouts/MainLayout.astro';
+
+const heroFacts = [
+  'Desde 6 botellas',
+  `≈ ${SHOT_EQUIVALENCE.shotsPerBottle} shots por botella`,
+  'Factura formal y estampilla de Antioquia',
+];
+---
+
+<MainLayout
+  title="Aliados B2B"
+  description={`Abastece tu licorera, estanco o bar temático sanandresano en Medellín con Fireball original, estampilla de Antioquia y lotes flexibles desde 6 botellas. ${BRAND.name}.`}
+>
+  <LegalBanner />
+
+  <!-- Hero B2B -->
+  <section class="relative isolate overflow-hidden bg-primary text-white" aria-labelledby="aliados-titulo">
+    <img
+      src="/images/fireball-toast-banner.webp"
+      alt=""
+      aria-hidden="true"
+      fetchpriority="high"
+      class="absolute inset-0 -z-20 size-full object-cover opacity-40"
+    />
+    <div
+      class="absolute inset-0 -z-10 bg-linear-to-r from-primary via-primary/90 to-primary/60"
+      aria-hidden="true"
+    >
+    </div>
+
+    <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+      <p
+        class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/15"
+      >
+        <span class="size-2 rounded-full bg-accent-soft" aria-hidden="true"></span>
+        Aliados B2B · {BRAND.location.city}
+      </p>
+      <h1 id="aliados-titulo" class="mt-5 max-w-3xl text-4xl leading-[1.1] font-extrabold text-white sm:text-5xl">
+        Producto original y formal para tu licorera o bar
+      </h1>
+      <p class="mt-5 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">
+        Licoreras y estancos de {BRAND.location.neighborhood} y bares temáticos sanandresanos de
+        Medellín: abastécete con Fireball Cinnamon Whisky estampillado, con soporte documental y en
+        lotes que se ajustan a tu rotación.
+      </p>
+
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <a
+          href="#cotizacion"
+          class="inline-flex h-12 items-center justify-center rounded-xl bg-accent px-6 text-base font-semibold text-white shadow-lg shadow-black/20 transition-colors hover:bg-accent-hover"
+        >
+          Solicitar cotización
+        </a>
+        <a
+          href="#lotes"
+          class="inline-flex h-12 items-center justify-center rounded-xl px-6 text-base font-semibold text-white ring-1 ring-white/40 transition-colors hover:bg-white/10"
+        >
+          Ver lotes y rentabilidad
+        </a>
+      </div>
+
+      <ul class="mt-8 flex flex-col gap-2 text-sm text-white/90 sm:flex-row sm:flex-wrap sm:gap-x-6">
+        {
+          heroFacts.map((fact) => (
+            <li class="flex items-center gap-2">
+              <svg class="size-4 shrink-0 text-accent-soft" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path
+                  fill-rule="evenodd"
+                  d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0L3.3 9.7a1 1 0 1 1 1.4-1.4l3.8 3.8 6.8-6.8a1 1 0 0 1 1.4 0Z"
+                  clip-rule="evenodd"></path>
+              </svg>
+              {fact}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-6xl space-y-16 px-4 py-14 sm:px-6 sm:py-20">
+    <!-- Beneficios -->
+    <section aria-labelledby="beneficios-b2b">
+      <div class="max-w-2xl">
+        <p class="text-xs font-bold uppercase tracking-wider text-accent">Por qué aliarte</p>
+        <h2 id="beneficios-b2b" class="mt-2 text-2xl font-extrabold sm:text-3xl">
+          Beneficios para tu negocio
+        </h2>
+      </div>
+      <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          B2B_BENEFITS.map((benefit) => (
+            <li class="flex flex-col rounded-2xl bg-surface p-6 shadow-card ring-1 ring-line">
+              <span class="inline-flex size-11 items-center justify-center rounded-xl bg-warm text-accent ring-1 ring-accent/15">
+                <svg
+                  class="size-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  {benefit.icon.map((d) => (
+                    <path d={d} />
+                  ))}
+                </svg>
+              </span>
+              <h3 class="mt-4 text-base font-bold">{benefit.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">{benefit.description}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <MarginPreviewCard />
+
+    <!-- Cotización -->
+    <section
+      id="cotizacion"
+      class="grid scroll-mt-20 items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+      aria-labelledby="cotizacion-titulo"
+    >
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wider text-accent">Cotización B2B</p>
+        <h2 id="cotizacion-titulo" class="mt-2 text-2xl font-extrabold sm:text-3xl">
+          Cuéntanos de tu negocio
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-muted">
+          Te enviamos una cotización formal según tu volumen, con precios mayoristas y márgenes de
+          referencia.
+        </p>
+        <ol class="mt-6 space-y-4">
+          {
+            B2B_PROCESS_STEPS.map((step, index) => (
+              <li class="flex gap-4">
+                <span
+                  class="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-extrabold text-white"
+                  aria-hidden="true"
+                >
+                  {index + 1}
+                </span>
+                <div>
+                  <h3 class="text-sm font-bold">{step.title}</h3>
+                  <p class="mt-0.5 text-sm leading-relaxed text-muted">{step.description}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <B2BQuoteForm client:load />
+    </section>
+  </div>
+</MainLayout>

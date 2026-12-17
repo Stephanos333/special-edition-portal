@@ -1,5 +1,6 @@
 ---
 import LegalBanner from '../modules/age-gate/components/LegalBanner';
+import FireballSizesLineup from '../modules/catalog/components/FireballSizesLineup.astro';
 import ProductShowcase from '../modules/catalog/components/ProductShowcase';
 import TrustStrip from '../modules/legal-trust/components/TrustStrip.astro';
 import { createSeedProducts } from '../services/seed/initialData';
@@ -36,7 +37,7 @@ const steps = [
 ---
 
 <MainLayout
-  description={`Fireball Cinnamon Whisky 750 ml original, con estampilla de Antioquia y entrega en ${BRAND.location.label}. Compra formal sin esperar encargos desde San Andrés.`}
+  description={`Licores importados exclusivos en Medellín, 100 % legales: Fireball Cinnamon Whisky 750 ml con estampilla de Antioquia, soporte del importador y entrega en ${BRAND.location.label}.`}
 >
   <LegalBanner />
 
@@ -48,7 +49,7 @@ const steps = [
     >
     </div>
     <div
-      class="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:py-20"
+      class="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 md:py-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]"
     >
       <div>
         <p
@@ -61,12 +62,13 @@ const steps = [
           id="hero-titulo"
           class="mt-5 text-4xl leading-[1.1] font-extrabold text-white sm:text-5xl"
         >
-          Fireball original en Medellín, sin esperar encargos desde San Andrés.
+          Ediciones exclusivas, respaldo real.
         </h1>
         <p class="mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
-          {BRAND.name} te da acceso 100 % legal, formal y oportuno a
-          <strong class="font-semibold text-white">Fireball Cinnamon Whisky 750 ml</strong> en
-          {BRAND.location.neighborhood}, con estampilla de Antioquia y soporte del importador.
+          {BRAND.name} te da acceso en Medellín a licores importados exclusivos de forma 100 % legal,
+          formal y oportuna —iniciando con
+          <strong class="font-semibold text-white">Fireball Cinnamon Whisky</strong>—, con estampilla
+          de Antioquia y soporte del importador.
         </p>
 
         <div class="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -108,22 +110,11 @@ const steps = [
 
       {
         heroProduct && (
-          <div class="relative mx-auto flex w-full max-w-sm items-center justify-center">
-            {/* Acento puntual de Fireball detrás de la botella */}
-            <div
-              class="absolute inset-x-6 top-1/2 aspect-square -translate-y-1/2 rounded-full bg-fireball-gold/25 blur-2xl"
-              aria-hidden="true"
-            />
-            <img
-              src={heroProduct.imagePath}
-              alt={`${heroProduct.name} ${heroProduct.volumeMl} ml`}
-              fetchpriority="high"
-              class="relative h-80 w-auto drop-shadow-2xl sm:h-96 md:h-[28rem] md:rotate-3"
-            />
-            <span class="absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-fireball-gold px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary shadow-lg">
-              {heroProduct.volumeMl} ml · {heroProduct.abv} % ABV
-            </span>
-          </div>
+          <FireballSizesLineup
+            imageSrc={heroProduct.imagePath}
+            productName={heroProduct.name}
+            class="mx-auto max-w-md lg:max-w-none"
+          />
         )
       }
     </div>
