@@ -26,6 +26,7 @@ import {
   normalizeMobile,
 } from '../../../shared/utils/validation';
 import { MONTHLY_BOTTLE_PRESETS } from '../data/b2bContent';
+import { leadReference } from '../utils/leadReference';
 
 type FieldKey = 'businessName' | 'contactName' | 'phone' | 'neighborhood' | 'bottles';
 
@@ -54,11 +55,6 @@ const EMPTY_FORM: QuoteForm = {
 const FIELD_ORDER: readonly FieldKey[] = ['businessName', 'contactName', 'phone', 'neighborhood', 'bottles'];
 const MAX_MONTHLY_BOTTLES = 5000;
 const LAST_PRESET = MONTHLY_BOTTLE_PRESETS[MONTHLY_BOTTLE_PRESETS.length - 1];
-
-/** Referencia corta y legible para el equipo comercial, ej. "B2B-3F9A1C". */
-function leadReference(lead: B2BLead): string {
-  return `B2B-${lead.id.replace(/[^a-z0-9]/gi, '').slice(-6).toUpperCase()}`;
-}
 
 function buildLeadWhatsAppMessage(lead: B2BLead): string {
   return [

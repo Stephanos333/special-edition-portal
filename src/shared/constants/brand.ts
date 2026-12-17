@@ -92,8 +92,14 @@ export function calculateLoyaltyPoints(subtotalCop: number): number {
   return Math.max(0, Math.floor(subtotalCop / COMMERCE_RULES.copPerLoyaltyPoint));
 }
 
-/** Construye un enlace de WhatsApp (wa.me) con mensaje opcional. */
-export function buildWhatsAppUrl(message?: string): string {
-  const base = `https://wa.me/${BRAND.whatsapp.number}`;
+/**
+ * Construye un enlace de WhatsApp (wa.me) con mensaje opcional.
+ * Por defecto apunta al número comercial; `phone` permite escribirle a un
+ * cliente o aliado (un celular colombiano de 10 dígitos recibe el prefijo 57).
+ */
+export function buildWhatsAppUrl(message?: string, phone: string = BRAND.whatsapp.number): string {
+  const digits = phone.replace(/\D+/g, '');
+  const international = digits.length === 10 && digits.startsWith('3') ? `57${digits}` : digits;
+  const base = `https://wa.me/${international}`;
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }

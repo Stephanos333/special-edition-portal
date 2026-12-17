@@ -9,11 +9,14 @@ import { BRAND, LEGAL_NOTICE_LIST, buildWhatsAppUrl } from '../constants/brand';
 interface Props {
   title?: string;
   description?: string;
+  /** Excluye la página de buscadores (ej. /admin). */
+  noIndex?: boolean;
 }
 
 const {
   title,
   description = `${BRAND.name}: licores importados con trazabilidad formal y domicilios en ${BRAND.location.label}.`,
+  noIndex = false,
 } = Astro.props;
 
 const pageTitle = title ? `${title} | ${BRAND.name}` : `${BRAND.name} | ${BRAND.location.label}`;
@@ -48,6 +51,7 @@ const faviconHref = `data:image/svg+xml,${encodeURIComponent(faviconSvg)}`;
     <meta name="theme-color" content="#142D4C" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    {noIndex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href={faviconHref} />
     <meta property="og:type" content="website" />
