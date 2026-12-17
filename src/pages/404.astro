@@ -1,0 +1,79 @@
+---
+import LegalBanner from '../modules/age-gate/components/LegalBanner';
+import { BRAND } from '../shared/constants/brand';
+import MainLayout from '../shared/layouts/MainLayout.astro';
+
+const links = [
+  {
+    href: '/',
+    label: 'Inicio',
+    description: 'Vitrina con Fireball Cinnamon Whisky 750 ml.',
+    icon: ['M4 11l8-7 8 7', 'M6 10v10h12V10', 'M10 20v-6h4v6'],
+  },
+  {
+    href: '/transparencia',
+    label: 'Transparencia',
+    description: 'Cómo verificar que tu botella es original.',
+    icon: ['M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z', 'M9 12l2 2 4-4'],
+  },
+  {
+    href: '/aliados',
+    label: 'Aliados B2B',
+    description: 'Lotes para licoreras, estancos y bares sanandresanos.',
+    icon: ['M3 8l9-5 9 5-9 5z', 'M3 8v8l9 5 9-5V8', 'M12 13v8'],
+  },
+];
+---
+
+<MainLayout
+  title="Página no encontrada"
+  description={`La página que buscas no existe en ${BRAND.name}.`}
+  noIndex={true}
+>
+  <LegalBanner />
+
+  <section class="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 sm:py-24" aria-labelledby="no-encontrada">
+    <p class="font-mono text-sm font-bold tracking-widest text-accent">Error 404</p>
+    <h1 id="no-encontrada" class="mt-3 text-3xl font-extrabold sm:text-4xl">Esta página no existe</h1>
+    <p class="mx-auto mt-3 max-w-xl text-base leading-relaxed text-muted">
+      Es posible que el enlace esté mal escrito o que la página se haya movido. Elige a dónde quieres
+      ir:
+    </p>
+
+    <ul class="mt-10 grid gap-3 text-left sm:grid-cols-3">
+      {
+        links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              class="group flex h-full items-start gap-3 rounded-2xl bg-surface p-4 shadow-card ring-1 ring-line transition-colors hover:ring-primary/40 sm:flex-col"
+            >
+              <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-warm text-accent ring-1 ring-accent/15">
+                <svg
+                  class="size-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  {link.icon.map((d) => (
+                    <path d={d} />
+                  ))}
+                </svg>
+              </span>
+              <span>
+                <span class="block text-base font-bold text-primary group-hover:text-accent">
+                  {link.label}
+                </span>
+                <span class="mt-0.5 block text-sm leading-snug text-muted">{link.description}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</MainLayout>

@@ -118,7 +118,10 @@ const SEED_COLLECTIONS: ReadonlyArray<readonly [key: string, factory: () => unkn
   [STORAGE_KEYS.users, createSeedUsers],
 ];
 
-/** Valores de Fireball en semillas anteriores (v1 y v2); solo se migran si siguen intactos. */
+/**
+ * Valores de Fireball en semillas anteriores (v1 y v2); solo se migran si siguen intactos.
+ * Son comparaciones de texto: los archivos antiguos (PNG de la Fase 3) ya no existen en public/.
+ */
 const LEGACY_FIREBALL = {
   imagePaths: ['/images/fireball-750ml.svg', '/images/fireball-bottle-750ml.png'],
   servingImagePaths: ['/images/fireball-cold-shot.png'],

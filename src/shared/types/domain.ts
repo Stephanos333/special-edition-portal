@@ -30,7 +30,7 @@ export interface Product {
   stock: number;
   /** Umbral a partir del cual el panel admin alerta stock bajo. */
   minStockAlert: number;
-  /** Ruta pública relativa (ej. "/images/fireball-bottle-750ml.png"). */
+  /** Ruta pública relativa (ej. "/images/fireball-bottle.webp"). */
   imagePath: string;
   /** Imagen de respaldo si `imagePath` no carga (ej. ilustración SVG). */
   imageFallbackPath?: string;

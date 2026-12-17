@@ -161,9 +161,32 @@ async function cropColdShot() {
     .toFile(path.join(OUT_DIR, COLD_SHOT.output));
 }
 
+/**
+ * Imagen para compartir (og:image / twitter:image). El banner original es 1920 × 417 (4,6:1) y
+ * WhatsApp exige una proporción de 4:1 o menos; se recorta el centro en 2:1 a resolución nativa
+ * (sin reescalar), formato aceptado por WhatsApp, Facebook, LinkedIn y X.
+ */
+const SHARE_IMAGE = {
+  source: 'Fullscreen-Image-3.webp',
+  output: 'og-share.webp',
+  aspect: 2,
+};
+
+async function cropShareImage() {
+  const input = sharp(path.join(REFERENCES, SHARE_IMAGE.source));
+  const { width, height } = await input.metadata();
+  const cropWidth = Math.min(width, Math.round(height * SHARE_IMAGE.aspect));
+  return input
+    .extract({ left: Math.round((width - cropWidth) / 2), top: 0, width: cropWidth, height })
+    .webp({ quality: 85, effort: 6 })
+    .toFile(path.join(OUT_DIR, SHARE_IMAGE.output));
+}
+
 for (const [source, target] of COPIES) {
   await copyFile(path.join(REFERENCES, source), path.join(OUT_DIR, target));
   console.log(`copiado: ${source} → ${target}`);
 }
+const share = await cropShareImage();
+console.log(`${SHARE_IMAGE.output}: ${share.width}×${share.height}px, ${Math.round(share.size / 1024)} KB`);
 const result = await cropColdShot();
 console.log(`${COLD_SHOT.output}: ${result.width}×${result.height}px, ${Math.round(result.size / 1024)} KB`);
