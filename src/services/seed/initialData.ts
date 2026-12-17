@@ -26,7 +26,7 @@ export function createSeedProducts(): Product[] {
       id: SEED_PRODUCT_IDS.fireball750,
       slug: 'fireball-cinnamon-whisky-750ml',
       name: 'Fireball Cinnamon Whisky',
-      subtitle: 'Licor de whisky con canela · 750 ml',
+      subtitle: 'Licor de whisky con canela',
       volumeMl: 750,
       abv: 33,
       priceCop: 129900,
@@ -37,7 +37,7 @@ export function createSeedProducts(): Product[] {
       flavorProfile:
         'Canela dulce-picante sobre una base de whisky: entrada dulce, cuerpo suave y un final cálido y especiado.',
       servingTip:
-        'Sírvelo en shots bien fríos, directo del congelador. También combina con ginger ale o sidra de manzana.',
+        'Sírvelo bien frío en shots, directo del congelador. También combina con ginger ale o sidra de manzana.',
       originNote:
         'Licor a base de whisky canadiense con sabor a canela. Producto importado y comercializado con trazabilidad formal en Medellín.',
       featured: true,

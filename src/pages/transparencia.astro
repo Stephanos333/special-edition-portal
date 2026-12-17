@@ -1,0 +1,202 @@
+---
+import LegalBanner from '../modules/age-gate/components/LegalBanner';
+import StampVerificationGuide from '../modules/legal-trust/components/StampVerificationGuide.astro';
+import {
+  FORMALIZATION_NOTE,
+  TRUST_FAQS,
+  TRUST_ICON_PATHS,
+  TRUST_PILLARS,
+} from '../modules/legal-trust/data/trustContent';
+import { BRAND, buildWhatsAppUrl } from '../shared/constants/brand';
+import MainLayout from '../shared/layouts/MainLayout.astro';
+
+const facts = [
+  { label: 'Ubicación', value: BRAND.location.label },
+  { label: 'Modelo', value: 'Comercialización formal de licores importados' },
+  { label: 'Aliados', value: 'Licoreras, estancos y bares temáticos sanandresanos' },
+];
+
+const verificationUrl = buildWhatsAppUrl(
+  'Hola, quiero verificar la autenticidad de una botella de Fireball Cinnamon Whisky 750 ml comprada en Special Edition Imports.',
+);
+---
+
+<MainLayout
+  title="Transparencia y legalidad"
+  description={`Cómo ${BRAND.name} garantiza licor original en ${BRAND.location.label}: RUT, registro INVIMA, estampilla de Rentas Departamentales de Antioquia y guía para verificar tu botella.`}
+>
+  <LegalBanner />
+
+  <!-- Encabezado institucional -->
+  <section class="bg-primary text-white" aria-labelledby="quienes-somos">
+    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16">
+      <p class="text-xs font-bold uppercase tracking-wider text-accent-soft">
+        Transparencia y legalidad
+      </p>
+      <h1 id="quienes-somos" class="mt-3 max-w-3xl text-3xl font-extrabold text-white sm:text-4xl">
+        Quiénes somos
+      </h1>
+      <p class="mt-4 max-w-3xl text-base leading-relaxed text-white/80 sm:text-lg">
+        {BRAND.name} es un emprendimiento de Medellín que comercializa licores importados por
+        canales formales, empezando por Fireball Cinnamon Whisky 750 ml. Nacimos en
+        {BRAND.location.neighborhood} para que consumidores, licoreras y bares temáticos
+        sanandresanos de la ciudad accedan a producto original sin depender de encargos informales
+        desde San Andrés.
+      </p>
+      <dl class="mt-8 grid gap-4 sm:grid-cols-3">
+        {
+          facts.map((fact) => (
+            <div class="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+              <dt class="text-xs font-semibold uppercase tracking-wider text-white/60">
+                {fact.label}
+              </dt>
+              <dd class="mt-1 text-sm font-semibold text-white">{fact.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-6xl space-y-16 px-4 py-14 sm:px-6 sm:py-20">
+    <!-- Respaldo normativo -->
+    <section aria-labelledby="respaldo-normativo">
+      <div class="max-w-2xl">
+        <p class="text-xs font-bold uppercase tracking-wider text-accent">Respaldo normativo</p>
+        <h2 id="respaldo-normativo" class="mt-2 text-2xl font-extrabold sm:text-3xl">
+          Tres pilares de legalidad
+        </h2>
+      </div>
+
+      <ul class="mt-8 grid gap-4 md:grid-cols-3">
+        {
+          TRUST_PILLARS.map((pillar) => (
+            <li id={pillar.id} class="flex flex-col rounded-2xl bg-surface p-6 shadow-card">
+              <span class="inline-flex size-11 items-center justify-center rounded-xl bg-warm text-accent ring-1 ring-accent/15">
+                <svg
+                  class="size-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  {TRUST_ICON_PATHS[pillar.icon].map((d) => (
+                    <path d={d} />
+                  ))}
+                </svg>
+              </span>
+              <p class="mt-4 text-xs font-bold uppercase tracking-wider text-muted">{pillar.seal}</p>
+              <h3 class="mt-1 text-lg font-bold">{pillar.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-ink">{pillar.summary}</p>
+              <ul class="mt-4 space-y-2 border-t border-line pt-4 text-sm text-muted">
+                {pillar.points.map((point) => (
+                  <li class="flex items-start gap-2">
+                    <span class="mt-2 size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ul>
+
+      <aside
+        class="mt-6 flex items-start gap-3 rounded-2xl bg-warm p-5 ring-1 ring-accent/15"
+        aria-labelledby="nota-transparencia"
+      >
+        <svg
+          class="mt-0.5 size-5 shrink-0 text-accent"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 11v5"></path>
+          <path d="M12 8h.01"></path>
+        </svg>
+        <div>
+          <h3 id="nota-transparencia" class="text-sm font-bold">{FORMALIZATION_NOTE.title}</h3>
+          <p class="mt-1 text-sm leading-relaxed text-ink">{FORMALIZATION_NOTE.body}</p>
+        </div>
+      </aside>
+    </section>
+
+    <StampVerificationGuide />
+
+    <!-- Preguntas frecuentes -->
+    <section id="preguntas" class="scroll-mt-20" aria-labelledby="preguntas-titulo">
+      <div class="max-w-2xl">
+        <p class="text-xs font-bold uppercase tracking-wider text-accent">Preguntas frecuentes</p>
+        <h2 id="preguntas-titulo" class="mt-2 text-2xl font-extrabold sm:text-3xl">
+          Compra con tranquilidad
+        </h2>
+      </div>
+      <div class="mt-8 space-y-3">
+        {
+          TRUST_FAQS.map((faq) => (
+            <details id={faq.id} class="group scroll-mt-20 rounded-2xl bg-surface shadow-card">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl p-5 text-left text-base font-semibold text-primary [&::-webkit-details-marker]:hidden">
+                {faq.question}
+                <span
+                  class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-background text-accent transition-transform group-open:rotate-45"
+                  aria-hidden="true"
+                >
+                  <svg
+                    class="size-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                  >
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </span>
+              </summary>
+              <p class="px-5 pb-5 text-sm leading-relaxed text-muted">{faq.answer}</p>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- CTA final -->
+    <section
+      class="flex flex-col gap-6 rounded-3xl bg-primary p-6 text-white sm:p-10 md:flex-row md:items-center md:justify-between"
+      aria-labelledby="cta-final"
+    >
+      <div class="max-w-xl">
+        <h2 id="cta-final" class="text-2xl font-extrabold text-white">
+          ¿Listo para comprar con respaldo?
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed text-white/80 sm:text-base">
+          Revisa la vitrina o escríbenos para verificar una botella antes de abrirla.
+          {BRAND.whatsapp.isDemo && <span class="text-white/60">(WhatsApp con número de demostración).</span>}
+        </p>
+      </div>
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <a
+          href="/#catalogo"
+          class="inline-flex h-12 items-center justify-center rounded-xl bg-accent px-6 text-base font-semibold text-white transition-colors hover:bg-accent-hover"
+        >
+          Ir a la vitrina
+        </a>
+        <a
+          href={verificationUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex h-12 items-center justify-center rounded-xl px-6 text-base font-semibold text-white ring-1 ring-white/40 transition-colors hover:bg-white/10"
+        >
+          Verificar por WhatsApp
+        </a>
+      </div>
+    </section>
+  </div>
+</MainLayout>

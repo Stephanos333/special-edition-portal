@@ -2,6 +2,7 @@
 import '@fontsource-variable/inter';
 import '../../styles/global.css';
 import AgeGateModal from '../../modules/age-gate/components/AgeGateModal';
+import CartBadge from '../components/CartBadge';
 import { STORAGE_KEYS, storageKey } from '../../services/storage/localStorageAdapter';
 import { BRAND, LEGAL_NOTICE_LIST, buildWhatsAppUrl } from '../constants/brand';
 
@@ -125,9 +126,8 @@ const faviconHref = `data:image/svg+xml,${encodeURIComponent(faviconSvg)}`;
         <div class="flex items-center gap-1.5">
           <a
             href="/checkout"
-            aria-label="Carrito de compras"
             aria-current={cartIsActive ? 'page' : undefined}
-            class="inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-accent-hover"
+            class="relative inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-accent-hover"
           >
             <svg
               class="size-5"
@@ -142,7 +142,8 @@ const faviconHref = `data:image/svg+xml,${encodeURIComponent(faviconSvg)}`;
               <path d="M6 7h12l-1 13H7L6 7Z"></path>
               <path d="M9 7V6a3 3 0 0 1 6 0v1"></path>
             </svg>
-            <span class="hidden sm:inline">Carrito</span>
+            <span class="sr-only sm:not-sr-only">Carrito</span>
+            <CartBadge client:load />
           </a>
 
           <button

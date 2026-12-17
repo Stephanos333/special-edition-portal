@@ -37,6 +37,15 @@ export type {
   UpdateUserInput,
 } from './repositories/interfaces';
 
+export {
+  addToCart,
+  clearCart,
+  getCartCount,
+  getCartItems,
+  removeFromCart,
+  updateCartItemQuantity,
+} from './cart/cartService';
+
 export { ensureSeedData, resetDemoData, SEED_VERSION } from './seed/initialData';
 export {
   STORAGE_KEYS,
